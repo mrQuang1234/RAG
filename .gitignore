@@ -1,0 +1,60 @@
+# ---- Secrets & local config (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials
+credentials.json
+.aws/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Node / Next.js ----
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# ---- Build output ----
+build/
+dist/
+
+# ---- AWS CDK / SAM (build output can contain resolved secrets) ----
+cdk.out/
+.cdk.staging/
+cdk.context.json
+.aws-sam/
+
+# ---- LangGraph ----
+.langgraph_api/
+
+# ---- Archives ----
+*.zip
+
+# ---- Evaluation output (may contain real answers / user data) ----
+langgraph/results*.csv
+langgraph/response_*.txt
+
+# ---- Logs, editors, OS ----
+logs/
+*.log
+.vscode/
+.idea/
+.claude/
+.cursor/
+.DS_Store
+Thumbs.db
+*.swp

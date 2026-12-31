@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  agent-chat-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Build-time environment variables
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_ASSISTANT_ID: ${NEXT_PUBLIC_ASSISTANT_ID}
+    ports:
+      - "3000:3000"
+    environment:
+      # Runtime environment variables (if needed)
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+    restart: unless-stopped
+    networks:
+      - example-network
+
+networks:
+  example-network:
+    driver: bridge

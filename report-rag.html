@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot hỗ trợ IT nội bộ bằng Agentic RAG</title>
+<style>
+  :root{color-scheme:light;--ink:#272421;--muted:#665d55;--accent:#a7400d;--line:#e8dbce;--paper:#fff;--tint:#fff5e9;--deep:#74330e}
+  *{box-sizing:border-box}
+  body{margin:0;background:#faf8f5;color:var(--ink);font:15px/1.65 "Segoe UI","Noto Sans",system-ui,sans-serif}
+  main{max-width:920px;margin:26px auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:0 46px 38px}
+  header{padding:30px 0 19px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:.81rem;font-weight:650;color:var(--accent);letter-spacing:.06em;margin:0}
+  h1,h2,h3{line-height:1.26;letter-spacing:-.025em;text-wrap:balance}
+  h1{font-size:clamp(1.72rem,4vw,2.3rem);font-weight:650;margin:.35em 0}
+  h2{font-size:1.52rem;margin:0 0 .75em;color:var(--deep)}
+  h3{font-size:1.13rem;margin:1.45em 0 .55em}
+  p{margin:.55em 0 .85em}
+  .intro{max-width:68ch;color:var(--muted);font-size:1rem}
+  nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:15px 0 0;font-size:.89rem}
+  a{color:var(--accent);text-underline-offset:.18em}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  section{margin-top:30px;padding-top:24px;border-top:1px solid var(--line);scroll-margin-top:18px}
+  section:first-of-type{border-top:0;margin-top:0}
+  ul,ol{padding-left:1.35em;margin:.6em 0 1em}
+  li+li{margin-top:.36em}
+  .note{border-left:3px solid #e68145;background:var(--tint);padding:11px 15px;margin:14px 0;color:#533b28}
+  .note p{margin:0}
+  figure{margin:16px 0 20px}
+  .diagram{display:block;width:100%;max-width:720px;height:auto;margin:0 auto;background:#fffaf4;border:1px solid var(--line);border-radius:12px}
+  .diagram text{font:15px "Segoe UI",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+  .diagram .small{font-size:12px;fill:var(--deep)}
+  .diagram rect{fill:white;stroke:#d6946e;stroke-width:1.25}
+  .diagram .hot{fill:#ffebd7}
+  .diagram .edge{fill:none;stroke:#a6572c;stroke-width:1.5}
+  .map{background:#fffaf4;border:1px solid var(--line);border-radius:12px;padding:15px;display:grid;gap:7px;text-align:center}
+  .map-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .map-node{background:white;border:1px solid #deaa8b;border-radius:8px;padding:7px 8px;line-height:1.4;overflow-wrap:anywhere}
+  .map-node b{display:block;font-size:.88rem}
+  .map-node small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+  .map-node.emphasis{background:#ffebd7}
+  .map-arrow{font-size:.8rem;color:var(--accent);font-weight:600;line-height:1.2}
+  .map-lane{border:1px dashed #d2a686;border-radius:9px;display:grid;gap:6px;padding:8px}
+  .map-label{font-size:.74rem;color:var(--deep);font-weight:650;text-align:left}
+  .map-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .step-table th:first-child{width:24%}
+  figcaption,.caption{font-size:.86rem;color:var(--muted);margin:.5em 0 0}
+  details{color:var(--muted);font-size:.86rem;margin:.55em 0 1em}
+  summary{cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-size:.89rem;margin:10px 0 16px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  th{background:var(--tint);color:var(--deep);font-weight:650}
+  .table-wrap{overflow-x:auto}
+  code{font: .9em/1.45 "Cascadia Code",Consolas,monospace;color:#703312;overflow-wrap:anywhere}
+  pre{white-space:pre-wrap;background:#fcf7f1;border:1px solid var(--line);border-radius:9px;padding:12px 15px;font-size:.9rem;margin:.7em 0 1em}
+  pre code{color:#422c20}
+  dt{font-weight:650;margin-top:.75em}dd{margin:.1em 0 .7em}
+  footer{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--muted);font-size:.86rem}
+  @media(max-width:600px){main{margin:0;padding:0 17px 22px;border:0;border-radius:0}nav{gap:7px 14px}th,td{padding:6px}table{font-size:.81rem}}
+  @page{size:A4;margin:15mm}
+  @media print{body{background:white;font-size:10.5pt}main{max-width:none;margin:0;border:0;padding:0}header{padding-top:0}nav,details{display:none}section{margin-top:18px;padding-top:14px}h2,h3{break-after:avoid}figure,pre,.note,tr{break-inside:avoid}thead{display:table-header-group}.table-wrap{overflow:visible}.diagram{max-width:160mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  #an-toan td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Báo cáo đồ án · Khóa học RAG</p>
+<h1>Chatbot hỗ trợ IT nội bộ bằng Agentic RAG</h1>
+<p class="intro">Trợ lý nhận câu hỏi tiếng Việt hoặc tiếng Anh, chọn agent phù hợp, tìm trong kho tri thức, trả lời kèm nguồn và mở phiếu hỗ trợ khi cần.</p>
+<nav aria-label="Mục lục"><a href="#bai-toan">1. Bài toán</a><a href="#kien-truc">2. Kiến trúc</a><a href="#luong">3. Luồng agent</a><a href="#rag">4. RAG</a><a href="#ticket">5. Ticket</a><a href="#bo-nho">6. Bộ nhớ</a><a href="#an-toan">7. An toàn</a><a href="#giao-dien">8. Giao diện</a><a href="#danh-gia">9. Đánh giá</a><a href="#han-che">10. Hạn chế</a></nav>
+</header>
+<section id="bai-toan">
+<h2>1. Bài toán</h2>
+<p>Người dùng trong doanh nghiệp thường mô tả sự cố bằng lời của mình (“máy in không in được”, “lâu không đăng nhập có bị khóa không?”), còn tài liệu lại được sắp theo tên chính sách hoặc hệ thống. Dự án xây một trợ lý IT nội bộ: tìm đúng đoạn tài liệu, trả lời kèm nguồn, và mở phiếu hỗ trợ khi người dùng yêu cầu.</p><div class="table-wrap"><table><thead><tr><th scope="col">Loại yêu cầu</th><th scope="col">Cách xử lý</th></tr></thead><tbody><tr><td>Sự cố và chính sách IT</td><td>Agent hỗ trợ kỹ thuật tra kho tri thức, trả lời theo bước và ghi nguồn.</td></tr><tr><td>Địa điểm, người phụ trách</td><td>Agent tra cứu chung tìm nhiều lần, gộp kết quả theo từng địa điểm.</td></tr><tr><td>Yêu cầu nhờ người hỗ trợ</td><td>Agent tạo phiếu phân loại vấn đề rồi gọi hệ thống nhận phiếu.</td></tr><tr><td>Câu ngoài phạm vi</td><td>Guardrail từ chối trước khi gọi agent.</td></tr></tbody></table></div><div class="note"><p><strong>Về dữ liệu.</strong> Tên tổ chức, khóa truy cập, địa chỉ và cấu hình hạ tầng cụ thể đã được lược bỏ. Ví dụ trong báo cáo và trong <code>questions.csv</code> là dữ liệu giả lập.</p></div>
+</section>
+<section id="kien-truc">
+<h2>2. Kiến trúc tổng thể</h2>
+<p>Mã nguồn chia thành ba phần.</p><div class="table-wrap"><table><thead><tr><th scope="col">Thư mục</th><th scope="col">Nội dung</th><th scope="col">Công nghệ</th></tr></thead><tbody><tr><td><code>langgraph/</code></td><td>Backend agent, công cụ, script đánh giá</td><td>Python, LangGraph, LangChain, FastAPI</td></tr><tr><td><code>agent-chat-ui/</code></td><td>Giao diện chat, dựa trên mẫu mã nguồn mở Agent Chat UI (giấy phép MIT)</td><td>Next.js, React, TypeScript</td></tr><tr><td><code>api/</code></td><td>API trung gian cho kênh chat khác</td><td>Node.js</td></tr></tbody></table></div><figure><div class="map" role="group" aria-label="Kiến trúc logic của hệ thống"><div class="map-node"><b>Trình duyệt hoặc kênh chat</b><small>Giao diện web Next.js · API trung gian Node.js</small></div><div class="map-arrow" aria-hidden="true">↓ HTTPS</div><div class="map-node"><b>Giao thức LangGraph</b><small>API chạy và truyền luồng kết quả</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-node emphasis"><b>Máy chủ LangGraph</b><small>Điều phối · agent · công cụ · tuyến nhận phản hồi</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-row"><div class="map-node"><b>Dịch vụ AI</b><small>Mô hình ngôn ngữ · kho tri thức · Guardrail</small></div><div class="map-node"><b>Dữ liệu</b><small>PostgreSQL · Redis · kho tài liệu</small></div><div class="map-node"><b>Hệ thống phiếu</b><small>Gọi qua hàm serverless</small></div></div></div><figcaption>Sơ đồ 1. Kiến trúc logic, đã giản lược và không thể hiện tên hay thông số tài nguyên.</figcaption></figure>
+</section>
+<section id="luong">
+<h2>3. Luồng điều phối agent</h2>
+<p><code>graph.py</code> dùng <code>StateGraph</code> để nối các bước. Mỗi nhánh chuyên môn là một agent kiểu <strong>ReAct</strong> (<code>create_react_agent</code>): model quyết định gọi công cụ, đọc kết quả rồi quyết định tìm tiếp hay trả lời.</p><figure><div class="map" role="group" aria-label="Các nút của đồ thị LangGraph"><div class="map-node"><b>rate_limit_gate</b><small>Kiểm danh tính và hạn mức theo người dùng</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-node"><b>guardrail_gate</b><small>Kiểm đầu vào bằng Bedrock Guardrail</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-node emphasis"><b>orchestrator</b><small>Model trả về một từ để chọn nhánh</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-row"><div class="map-node"><b>technical_support</b><small>Sự cố, chính sách IT</small></div><div class="map-node"><b>general_knowledge</b><small>Địa điểm, liên hệ</small></div><div class="map-node"><b>create_ticket</b><small>Phiếu hỗ trợ</small></div></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-node"><b>persist_user_memory</b><small>Cập nhật bản tóm tắt sau khi đã trả lời</small></div></div><figcaption>Sơ đồ 2. Nhánh xử lý chính của đồ thị.</figcaption></figure><div class="table-wrap"><table><thead><tr><th scope="col">Tình huống</th><th scope="col">Nút kết thúc</th></tr></thead><tbody><tr><td>Không có danh tính</td><td><code>refuse_anonymous</code>: yêu cầu đăng nhập.</td></tr><tr><td>Vượt hạn mức</td><td><code>auto_ticket</code>: chỉ thông báo thử lại, không tạo phiếu.</td></tr><tr><td>Guardrail chặn</td><td><code>refuse_off_topic</code>: trả thông báo từ chối.</td></tr><tr><td>Model bị giới hạn tốc độ hoặc agent gặp lỗi</td><td><code>auto_ticket</code>: thông báo cho người dùng.</td></tr></tbody></table></div><p>Nếu router trả về giá trị không hợp lệ, hệ thống chọn mặc định <code>technical_support</code>. Đường lỗi bỏ qua bước lưu bộ nhớ để lượt hỏng không làm bẩn bản tóm tắt.</p>
+</section>
+<section id="rag">
+<h2>4. Truy xuất và sinh câu trả lời (RAG)</h2>
+<p><strong>Chuẩn bị tri thức.</strong> Tài liệu được đưa vào một kho tri thức tạo sẵn trên dịch vụ đám mây, nơi chúng được chia đoạn, chuyển thành vectơ và lập chỉ mục. Phần cấu hình này không nằm trong kho mã.</p><p><strong>Truy xuất.</strong> Công cụ gọi API <code>Retrieve</code> của Amazon Bedrock Knowledge Bases ở chế độ <code>HYBRID</code> (kết hợp từ khóa và ngữ nghĩa).</p><div class="table-wrap"><table><thead><tr><th scope="col">Bước trong <code>tools.py</code></th><th scope="col">Mô tả</th></tr></thead><tbody><tr><td>Lấy kết quả</td><td>Tối đa 5 đoạn cho mỗi lần tìm.</td></tr><tr><td>Lọc điểm</td><td>Bỏ đoạn có điểm dưới 0,38.</td></tr><tr><td>Loại trùng</td><td>Theo cặp nguồn và số trang.</td></tr><tr><td>Tạo liên kết xem</td><td>URL có thời hạn một giờ, kèm <code>#page=N</code> với tệp PDF.</td></tr></tbody></table></div><p>Hai công cụ <code>retrieve_kb_documents</code> và <code>retrieve_location_documents</code> hiện dùng chung một kho; việc tách tên giúp prompt hướng agent tới đúng cách tìm. Prompt yêu cầu agent chỉ trả lời theo nội dung tìm được và liệt kê nguồn. Đây là ràng buộc bằng prompt, mã chưa có bước kiểm tra lại trích dẫn.</p><h3>Ví dụ một lượt hỏi (giả lập)</h3><ol><li>Người dùng hỏi: “Máy in kẹt giấy, xử lý sao?”.</li><li>Router chọn <code>technical_support</code>.</li><li>Agent gọi <code>retrieve_kb_documents</code> với từ khóa về kẹt giấy.</li><li>Công cụ trả các đoạn kèm nguồn và số trang.</li><li>Agent trả lời theo từng bước, ghi nguồn và hỏi sự cố đã được giải quyết chưa.</li></ol><pre><code>{
+  "citations": [
+    {"content": "Tắt nguồn, mở nắp, kéo giấy nhẹ theo chiều in...",
+     "source": "s3://example-bucket/huong-dan-may-in.pdf",
+     "page_number": 4, "score": 0.71}
+  ]
+}</code></pre>
+</section>
+<section id="ticket">
+<h2>5. Tạo phiếu hỗ trợ</h2>
+<p>Agent chỉ nên tạo phiếu khi người dùng yêu cầu rõ ràng hoặc đồng ý với đề nghị ở lượt trước. Router đọc câu trả lời liền trước để hiểu các câu ngắn như “có” hay “ok”.</p><figure><div class="map" role="group" aria-label="Luồng tạo phiếu"><div class="map-node"><b>classify_support_type</b><small>Đọc danh mục loại hỗ trợ trong PostgreSQL, model chọn một mã</small></div><div class="map-arrow" aria-hidden="true">↓ mã loại</div><div class="map-node emphasis"><b>create_ticket</b><small>Cắt ngắn nội dung theo giới hạn, gọi hàm serverless</small></div><div class="map-arrow" aria-hidden="true">↓ </div><div class="map-node"><b>Hệ thống nhận phiếu</b><small>Trả mã phiếu và trạng thái</small></div></div><figcaption>Sơ đồ 3. Hai bước tạo phiếu hỗ trợ.</figcaption></figure><p>Tiêu đề giới hạn 255 ký tự, nội dung 2000 ký tự. Công cụ trả <code>status</code> là <code>open</code> hoặc <code>failed</code> để agent báo đúng kết quả. Hàm serverless thực hiện việc gửi phiếu không nằm trong kho mã này.</p>
+</section>
+<section id="bo-nho">
+<h2>6. Bộ nhớ hội thoại</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Phạm vi</th><th scope="col">Nơi lưu</th><th scope="col">Nội dung</th></tr></thead><tbody><tr><td>Theo cuộc trò chuyện</td><td>Checkpointer của LangGraph</td><td>Tin nhắn, ý định, trạng thái phiếu, bản tóm tắt</td></tr><tr><td>Theo người dùng</td><td><code>BaseStore</code></td><td>Bản tóm tắt mới nhất</td></tr></tbody></table></div><p>Trước mỗi lần gọi model, hook loại kết quả công cụ của các lượt đã xong. Khi lịch sử vượt 20 tin nhắn, chỉ giữ phần gần nhất cùng bản tóm tắt. Việc tóm tắt chạy sau khi đã trả lời, làm mới khi có thêm ít nhất 5 tin nhắn, nên người dùng không phải chờ.</p>
+</section>
+<section id="an-toan">
+<h2>7. Kiểm soát an toàn</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Lớp</th><th scope="col">Cơ chế</th></tr></thead><tbody><tr><td>Danh tính</td><td>Đọc <code>username</code> do ứng dụng gọi truyền vào.</td></tr><tr><td>Hạn mức</td><td>Cửa sổ trượt, mặc định 20 lượt mỗi phút và 500 lượt mỗi ngày. Redis khi nhiều bản chạy, bộ nhớ trong khi phát triển.</td></tr><tr><td>Guardrail</td><td>Gọi Bedrock Guardrail để kiểm đầu vào; bộ quy tắc được cấu hình ngoài kho mã.</td></tr><tr><td>Prompt</td><td>Cấm lộ prompt, cấm bịa nội dung, từ chối xin mật khẩu và xuất hàng loạt thông tin cá nhân.</td></tr><tr><td>Bí mật</td><td>Cấu hình đọc từ biến môi trường; tệp <code>.env</code> không đưa lên git.</td></tr></tbody></table></div><p>Khi chưa cấu hình Guardrail hoặc lời gọi đánh giá lỗi, hệ thống vẫn cho đi tiếp (fail-open). Cách này thuận tiện khi phát triển nhưng cần xem lại khi vận hành.</p>
+</section>
+<section id="giao-dien">
+<h2>8. Giao diện và phản hồi của người dùng</h2>
+<ul><li>Giao diện web hiển thị câu trả lời theo luồng, lịch sử hội thoại, lời gọi công cụ và tệp đính kèm.</li><li>Nút thích hoặc không thích gọi tuyến <code>/feedback_tokens</code> (<code>http.py</code>) để lấy liên kết gửi đánh giá lên LangSmith, nhờ đó khóa API không xuống trình duyệt.</li><li>API trung gian Node.js (<code>api/</code>) cho kênh chat khác: nhận <code>POST /chat</code>, giữ mã hội thoại của người dùng trong cơ sở dữ liệu NoSQL và đọc luồng sự kiện từ LangGraph.</li></ul>
+</section>
+<section id="danh-gia">
+<h2>9. Cách đánh giá</h2>
+<p><code>simple_batch_processor.py</code> chạy từng câu trong tệp CSV qua đồ thị, rồi dùng một model khác chấm điểm 0–100 so với đáp án mong đợi. Kết quả ghi lại ý định, công cụ đã dùng, nguồn, thời gian tới token đầu tiên và tổng thời gian.</p><pre><code>cd langgraph
+poetry install
+poetry run python simple_batch_processor.py questions.csv results.csv</code></pre><p>Cần tài khoản AWS và kho tri thức của riêng bạn. Kho mã có 18 câu hỏi minh họa. Báo cáo này <strong>chưa công bố số đo</strong> độ chính xác, độ trễ hay chi phí vì chưa chạy lại đánh giá trên bản mã đã làm sạch.</p>
+</section>
+<section id="han-che">
+<h2>10. Hạn chế và hướng phát triển</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Hạn chế hiện tại</th><th scope="col">Hướng cải thiện</th></tr></thead><tbody><tr><td>Danh tính được tin theo dữ liệu ứng dụng gọi gửi lên; giao diện mẫu chưa gắn đăng nhập.</td><td>Xác thực ở máy chủ và gắn danh tính bằng token có chữ ký.</td></tr><tr><td>Việc xác nhận trước khi tạo phiếu dựa vào router và prompt.</td><td>Thêm bước xác nhận bắt buộc trong mã và chống gửi trùng.</td></tr><tr><td>Guardrail can thiệp vì che thông tin có thể bị xử lý như câu ngoài phạm vi.</td><td>Phân biệt kết quả che với kết quả chặn.</td></tr><tr><td>Trích dẫn do model viết.</td><td>Để máy chủ dựng phần nguồn từ kết quả truy xuất.</td></tr><tr><td>Chưa có kiểm thử tự động cho backend.</td><td>Thêm kiểm thử định tuyến, hạn mức và công cụ.</td></tr><tr><td>Chỉ truy xuất theo đoạn văn.</td><td>Thử GraphRAG cho câu hỏi cần nối quan hệ giữa nhiều tài liệu.</td></tr></tbody></table></div>
+</section>
+<footer>Nội dung đối chiếu với mã nguồn trong kho; chưa kiểm chứng trên hệ thống đang chạy. Ví dụ là dữ liệu giả lập.</footer>
+</main>
+</body>
+</html>

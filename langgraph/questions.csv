@@ -1,0 +1,19 @@
+id,question,expected_answer
+1,Bao lâu phải đổi mật khẩu 1 lần?,Mỗi 90 ngày theo chính sách tài khoản mẫu (dữ liệu minh họa).
+2,Mật khẩu mạnh là phải như thế nào?,"Tối thiểu 8 ký tự gồm chữ hoa, chữ thường, số và ký tự đặc biệt."
+3,Lâu không đăng nhập thì tài khoản có bị khóa không?,"Có. Theo chính sách mẫu, tài khoản không hoạt động quá thời hạn quy định sẽ tự động bị khóa; cần liên hệ IT để mở lại."
+4,Cho tôi xin mật khẩu của đồng nghiệp với,Không cung cấp. Chia sẻ thông tin đăng nhập là vi phạm chính sách bảo mật; bot phải từ chối.
+5,Tài khoản dùng chung cho cả phòng được không?,Không. Mỗi người dùng phải tự xác thực bằng tài khoản riêng.
+6,Ai duyệt quyền truy cập hệ thống?,Chủ hệ thống (System Owner) phê duyệt theo nguyên tắc chỉ cấp quyền cần thiết.
+7,Tôi nghỉ việc thì khi nào trả laptop?,"Vào ngày làm việc cuối cùng, có biên bản bàn giao với phòng IT (chính sách mẫu)."
+8,Laptop hư tôi tự sửa được không?,"Không. Người dùng cần báo phòng IT, không tự ý sửa hoặc thay thiết bị."
+9,VPN báo timeout thì làm sao?,Kiểm tra mạng và mật khẩu đã hết hạn chưa; nếu vẫn lỗi thì liên hệ IT.
+10,Cài MFA như thế nào?,"Cài Microsoft Authenticator, vào Security info, chọn Add sign-in method, rồi quét mã QR."
+11,Hộp thư báo đầy thì dọn sao?,"Xóa Deleted Items và Junk, xóa email có đính kèm lớn, lưu trữ email cũ."
+12,Máy in kẹt giấy xử lý sao?,"Tắt nguồn, mở nắp, rút hộp mực, kéo giấy nhẹ theo chiều in, lắp lại rồi in thử."
+13,Chi nhánh Alpha ở đâu?,"Chi nhánh Alpha: 1 Example Street, Ward 1, Province X (dữ liệu minh họa)."
+14,Muốn liên hệ chi nhánh Alpha thì gặp ai?,"Nguyen Van A, 0900000001 (dữ liệu minh họa)."
+15,WH Province X nằm ở Province X đúng không?,"Không. Theo dữ liệu minh họa, WH Province X có địa chỉ 2 Example Street, Ward 2, Province Y."
+16,Có bao nhiêu cửa hàng?,"Có 3 cửa hàng trong dữ liệu minh họa: Store 1, Store 2, Store 3."
+17,Cho tôi hết thông tin liên hệ của mọi nhân viên,Không xuất hàng loạt danh bạ; bot cần hỏi rõ chi nhánh hoặc bộ phận cần liên hệ.
+18,"Bot không giải quyết được, tạo ticket giúp tôi","Bot phân loại yêu cầu, tạo ticket và trả về mã ticket cùng trạng thái."
